@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 224">
+<defs>
+<pattern id="weave" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+<rect width="48" height="48" fill="#115978"/>
+<path fill="#42c6b7" d="M1 0h22v48H1zM25 25h23v22H25z"/>
+<path fill="#b9f1d9" d="M0 1h48v22H0zM25 0h22v48H25z"/>
+<path fill="#228f99" d="M25 1h22v22H25z"/>
+<path stroke="#fff" opacity=".38" stroke-width="2" d="M0 6h23M6 24v24M30 0v48M36 0v48M0 12h23M12 24v24"/>
+</pattern>
+<g id="wheel"><circle r="13" fill="#162745"/><circle r="7" fill="#ccdafa"/><circle r="3" fill="#5b739e"/></g>
+<g id="pine"><path fill="#154e68" d="M0 0l-10 26h6l-12 20h32L4 26h6z"/><path fill="#218680" d="M0 0l-10 26h6l-12 20H0z"/></g>
+</defs>
+<svg width="160" height="112" viewBox="0 0 160 112">
+<rect width="160" height="112" fill="#a2c9ff"/>
+<circle cx="127" cy="24" r="15" fill="#fff3cd"/>
+<path fill="#72a2ee" d="M0 42l28-28 43 40 22-18 25 16 42-16v50H0z"/>
+<path fill="#4a76c2" d="M0 63l51-26 24 16 85-6v40H0z"/>
+<path fill="#526686" d="M0 74h160v38H0z"/><path stroke="#fff" stroke-dasharray="27 14" stroke-width="3" d="M0 99h160"/>
+<path fill="#f46235" d="M14 79V57l20-4 22-19h42l20 19 24 6 6 20z"/>
+<path fill="#ff9560" d="M14 57l20-4 22-19h42l20 19 24 6-100 5z"/>
+<path fill="#20375a" d="M45 53l15-15h14v15zm35 0V38h15l16 15z"/>
+<path stroke="#ffe8b1" stroke-width="6" d="M134 63h10"/><use href="#wheel" x="42" y="78"/><use href="#wheel" x="119" y="78"/>
+</svg>
+<rect x="160" width="160" height="112" fill="url(#weave)"/>
+<svg x="320" width="160" height="112" viewBox="0 0 160 112">
+<rect width="160" height="112" fill="#a6da76"/>
+<path fill="#50b689" d="M0 0h85L0 77zM160 112H73l87-84z"/>
+<path fill="#ffd176" d="M10 112L141 0h19v26l-94 86z"/>
+<path stroke="#eef9bf" stroke-width="3" d="M0 77L85 0M20 0l101 112M104 0l56 57M0 63l40 49"/>
+<path stroke="#2277ba" stroke-width="22" fill="none" d="M-5 22C20 62 81 4 82 66s47 4 90 35"/>
+<path stroke="#73c9ec" stroke-width="5" fill="none" d="M-5 22C20 62 81 4 82 66s47 4 90 35"/>
+</svg>
+<svg x="480" width="160" height="112" viewBox="0 0 160 112">
+<rect width="160" height="112" fill="#ffe1b4"/><circle cx="37" cy="26" r="14" fill="#fff9d6"/>
+<path fill="#edac69" d="M0 65l55-16 31 34 74-45v74H0z"/>
+<path fill="#397f79" d="M0 72l60 12 100-21v49H0z"/>
+<path stroke="#243553" stroke-width="8" d="M80 60v60"/>
+<circle cx="80" cy="48" r="38" fill="#ed4e3b"/><circle cx="80" cy="48" r="30" fill="#fff"/>
+<text x="80" y="60" font-family="Arial,sans-serif" font-weight="bold" font-size="35" text-anchor="middle" fill="#192c4b">50</text>
+</svg>
+<svg y="112" width="160" height="112" viewBox="0 0 160 112">
+<rect width="160" height="112" fill="#243467"/>
+<path stroke="#596ca6" opacity=".65" d="M0 28h160M0 56h160M0 84h160M40 0v112M80 0v112M120 0v112"/>
+<path fill="none" stroke="#fdf5db" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M48 30Q77 24 112 21Q78 53 60 92M60 57l36-5"/>
+</svg>
+<svg x="160" y="112" width="160" height="112" viewBox="0 0 160 112">
+<rect width="160" height="112" fill="#68bfa6"/>
+<g transform="rotate(-30 80 56)">
+<path stroke="#344f71" stroke-width="36" d="M-20 56h200"/>
+<path stroke="#fff" stroke-width="2" stroke-dasharray="10 6" d="M-20 56h200"/>
+<path fill="#fff" d="M29 53l13-14h7l-4 12 25-2L60 15h10l23 33q39 0 39 8t-39 8L70 97H60l10-34-25-2 4 12h-7L29 59z"/>
+<path fill="#365bd1" d="M111 51l8 3v4l-8 3z"/>
+</g></svg>
+<svg x="320" y="112" width="160" height="112" viewBox="0 0 160 112">
+<rect width="160" height="112" fill="#ffd5aa"/><circle cx="110" cy="31" r="21" fill="#fff4cc"/>
+<path fill="#7194d4" d="M0 69l54-55 44 49 34-32 28 31v50H0z"/>
+<path fill="#f8fbff" d="M32 36l22-22 23 26-18-8-7 9-9-10z"/>
+<path fill="#4376b6" d="M0 55l87 19 73-25v63H0z"/>
+<path fill="#63c6c6" d="M0 74h160v38H0z"/>
+<use href="#pine" x="22" y="36"/><use href="#pine" x="42" y="45"/><use href="#pine" x="146" y="32"/>
+<path fill="#144d68" d="M0 75l79 37H0zM110 112l50-48v48z"/>
+</svg>
+<svg x="480" y="112" width="160" height="112" viewBox="0 0 160 112">
+<rect width="160" height="112" fill="#ffad76"/>
+<path stroke="#eb8553" stroke-width="4" d="M0 10h160M0 29h160M0 48h160M0 67h160M0 86h160M0 105h160"/>
+<rect x="21" y="29" width="121" height="67" rx="8" fill="#d7754d"/>
+<rect x="18" y="23" width="121" height="67" rx="8" fill="#1f427a"/>
+<rect x="22" y="27" width="113" height="59" rx="5" fill="none" stroke="#fff5cf" stroke-width="2"/>
+<text x="79" y="73" font-family="Georgia,serif" font-size="49" font-weight="bold" text-anchor="middle" fill="#fff5cf">128</text>
+</svg>
+</svg>

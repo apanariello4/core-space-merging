@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accurate and Efficient Low-Rank Model Merging in Core Space</title>
+<meta name="description" content="How to merge LoRA adapters in a shared, compact space. An interactive guide to our NeurIPS 2025 paper, with results on Llama 3 and ViT.">
+<meta property="og:image" content="https://apanariello4.github.io/core-space-merging/core.webp">
+<link rel="icon" href="cube.svg">
+<link rel="stylesheet" href="style.css">
+<script src="page.js" defer></script>
+</head>
+<body id="top">
+<header><nav><a href="#top"><img src="cube.svg" width="32" height="32" alt="">Core Space Merging</a>
+<a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Cite</a>
+<a href="https://github.com/apanariello4/core-space-merging">GitHub ↗</a></nav></header>
+<section class="hero"><div class="wrap"><div class="intro">
+<div class="meta"><a href="https://arxiv.org/abs/2509.17786">NeurIPS 2025</a> &nbsp; / &nbsp; Model merging</div>
+<h1>Accurate and Efficient Low-Rank Model Merging in <em>Core Space</em></h1>
+<div class="authors"><a href="https://scholar.google.com/citations?user=YnVl5pQAAAAJ">Aniello Panariello*</a>, <a href="https://scholar.google.com/citations?user=Vs4kBzQAAAAJ">Daniel Marczak*</a>, <a href="https://scholar.google.com/citations?user=fAS993EAAAAJ">Simone Magistri</a>, <a href="https://scholar.google.com/citations?user=pGNOOk0AAAAJ">Angelo Porrello</a>, <a href="https://scholar.google.com/citations?user=8yywECgAAAAJ">Bartłomiej Twardowski</a>, <a href="https://scholar.google.com/citations?user=_Fk4YUcAAAAJ">Andrew D. Bagdanov</a>, <a href="https://scholar.google.com/citations?user=YaRuDkcAAAAJ">Simone Calderara</a>, <a href="https://scholar.google.com/citations?hl=en&amp;user=Gsw2iUEAAAAJ">Joost van de Weijer</a></div>
+<small>* Equal contribution</small>
+<div class="actions"><a href="https://arxiv.org/pdf/2509.17786">Read paper ↗</a><a href="https://github.com/apanariello4/core-space-merging">View code ↗</a></div>
+</div>
+<div class="art"><canvas id="cube" width="1100" height="1000" role="img" aria-label="Three layers of a voxel cube representing adapters joining in core space"></canvas>
+<button id="explode">⇵ &nbsp; Separate layers</button></div>
+</div></section>
+<main><div class="meta">Overview</div><h2>Can a faster merge also be more accurate?</h2>
+<p>LoRA stores each task’s update in two small matrices. Expanding every pair into a full weight matrix before merging can make the merge expensive. <a href="#method">Core Space Merging</a> gives the adapters shared coordinates so we can combine their updates while they’re still small.</p>
+<figure id="teaser">
+<div class="scatter">
+<div class="toolbar"><b>Llama 3 8B</b><div class="switch" id="methods" role="group" aria-label="Highlight a merging method"><button>TSV</button><button>TIES</button><button>DARE-TIES</button></div></div>
+<div class="axisTitle">Normalized accuracy (%) ↑</div>
+<div id="plot" role="group" aria-label="Accuracy versus merge time. Select a point to highlight its method."></div>
+<div class="axisTitle timeTitle">Merge time in seconds · log scale</div>
+<div id="readings" aria-live="polite"></div>
+<div class="compare"><label>Compare Core with <select id="baseline"><option>Full</option><option>KnOTS</option></select></label><div id="gain" aria-live="polite"></div></div>
+</div>
+<figcaption><b>Figure 1.</b> Faster, more accurate merges sit toward the upper left. Select a method or a point to compare the three spaces across six inference tasks. Thin lines connect displaced markers to their exact values. Data from <a href="https://arxiv.org/pdf/2509.17786#page=2">Figure 1</a> and <a href="https://arxiv.org/html/2509.17786v1#S5">Table 2</a> of the paper.</figcaption>
+</figure>
+<p>For TSV, moving from Full Space to Core Space cuts merge time from <strong>56 minutes to 12 seconds</strong> and raises average normalized accuracy from 92.55% to 94.16%. What makes that possible?</p>
+<div class="meta" id="method">01 &nbsp; / &nbsp; Method</div><h2>Finding shared coordinates</h2>
+<p>A LoRA adapter represents a weight update as ΔW = BA. The factors can look very different even when they encode the same update. For example, doubling B and halving A leaves their product unchanged. Averaging the factors separately can therefore change an update that two adapters already agree on.</p>
+<p>We could multiply out every pair first. But for a layer of width 4,096, that gives us nearly 17 million entries per task. Instead, we collect the directions that the adapters actually use on each side of the product.</p>
+<figure id="method-figure">
+<div class="demo">
+<div class="toolbar"><b>Inside a merge</b></div>
+<canvas id="flow" width="1440" height="760" role="img" aria-label="Three pairs of factors are stacked, projected into cores, merged, and reconstructed."></canvas>
+<div class="transport"><button id="play" aria-label="Play animation">▶</button><input id="seek" type="range" min="0" max="2500" value="0" aria-label="Animation timeline"><output id="clock">0:00</output></div>
+<div class="steps"><button>Inputs</button><button>Stack</button><button>Align</button><button>Project</button><button>Merge</button><button>Rebuild</button></div>
+<div id="formula"></div><p id="explain"></p>
+</div>
+<figcaption><b>Figure 2.</b> One layer, three rank-16 adapters. Drag the timeline or select a stage. Matrix shapes are schematic.</figcaption>
+</figure>
+<p>For each task, we compute a core matrix M by projecting both factors onto the shared bases. With all the directions retained, we can recover every original update exactly.</p>
+<div class="math"><span>M = (Uᵀ B)(A V)</span><span>ΔW = U M Vᵀ</span></div>
+<p>This guarantee applies to the change of coordinates. The merging rule still decides how to handle conflicts between tasks. We can use existing rules such as TIES or Task Singular Vectors (TSV) directly on the cores.</p>
+<details><summary>How small is a core matrix?</summary>
+<p>For six rank-16 adapters, each basis needs at most 6 × 16 = 96 directions. A 96 × 96 core has 9,216 entries. In the 4,096-wide example, that’s about 1,820 times fewer entries per matrix. This comparison excludes the shared bases. If ranks differ, we simply add up the individual ranks.</p></details>
+<div class="meta" id="results">02 &nbsp; / &nbsp; Results</div><h2>Where should we merge?</h2>
+<p>We keep the merging rule fixed and change where it operates. Full Space uses dense updates. KnOTS aligns them on one side. Core Space aligns both sides, so even an expensive operation like an SVD can run on a small matrix during merging.</p>
+<figure>
+<div class="chart">
+<div class="toolbar"><div class="switch"><button aria-pressed="true">Llama 3 8B</button><button aria-pressed="false">ViT-B/32</button></div><label>Method <select id="methodChoice"></select></label></div>
+<div aria-live="polite" id="data"></div>
+</div>
+<figcaption><b>Figure 3.</b> Average normalized accuracy across six natural language inference tasks or eight image classification tasks. A score of 100% matches the individual specialists on average. Merge times are available for Llama 3. Data from <a href="https://arxiv.org/html/2509.17786v1#S5">Tables 2 and 3</a>.</figcaption>
+</figure>
+<p><strong>The merging rule matters.</strong> On Llama 3, Iso-C takes 8 seconds in Core Space and 4,860 seconds with KnOTS. That’s over 600× faster for this particular merge. For TIES, the corresponding times are 8 and 3,000 seconds.</p>
+<p><strong>Does the same pattern hold for vision?</strong> On ViT-B/32, Core Space gives the highest average normalized accuracy for eight of the nine methods we tested across all three spaces. The exception is TSV, where Full Space leads by 0.25 percentage points. Adding Iso-C to TSV puts Core Space ahead again at 76.43%.</p>
+<figure id="vision">
+<div id="tasks" role="group" aria-label="Select a vision dataset"></div>
+<div id="taskStats" aria-live="polite"></div>
+<figcaption>Select an illustration to compare normalized accuracy on that task. Both models use ViT-B/32 with TSV + Iso-C, merged in Full Space or Core Space (<a href="https://arxiv.org/html/2509.17786v1#S5">Table 3</a>).</figcaption>
+</figure>
+<p>For experiments with mixed ranks, VeRA adapters and larger vision models, see the <a href="https://arxiv.org/pdf/2509.17786">full paper</a>. Our <a href="https://github.com/apanariello4/core-space-merging#-getting-started">code and setup instructions</a> include an example for merging eight vision adapters.</p>
+<section id="citation"><div class="meta">03 &nbsp; / &nbsp; Reference</div><h2>Citation</h2><button id="copy" aria-live="polite">Copy BibTeX</button>
+<pre>@inproceedings{panariello2025accurate,
+  title     = {Accurate and Efficient Low-Rank Model Merging in Core Space},
+  author    = {Panariello, Aniello and Marczak, Daniel and Magistri, Simone and Porrello, Angelo and Twardowski, Bart{\l}omiej and Bagdanov, Andrew D. and Calderara, Simone and van de Weijer, Joost},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2025}
+}</pre></section>
+<footer>Core Space Merging · NeurIPS 2025 <a href="#top">Back to top ↑</a></footer>
+</main></body></html>
