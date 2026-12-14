@@ -235,6 +235,20 @@ steps.forEach((button,i)=>button.onclick=()=>{
   anim=requestAnimationFrame(jump)
 })
 draw(0)
+// Start once when the diagram is visible. Manual controls always take priority.
+if(!reduced && 'IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.intersectionRatio>=0.6)){
+      observer.disconnect()
+      if(!playing && time===0)play()
+    }
+  },{threshold:0.6})
+  observer.observe(el('flow'))
+  const cancelAutoplay=()=>observer.disconnect()
+  for(const control of [el('play'),seek,...steps]){
+    control.addEventListener(control===seek?'input':'click',cancelAutoplay,{once:true})
+  }
+}
 // Tables 2 and 3. Columns are Full, KnOTS and Core, respectively.
 const results=[
   {TSV:[[92.55,90.87,94.16],[3360,4800,12]],TIES:[[91.08,92.53,93.30],[72,3000,8]],
@@ -244,7 +258,7 @@ const results=[
    'DARE-TIES + Iso-C':[[66.48,67.36,75.70]],'TSV + Iso-C':[[71.55,74.02,76.43]],'CART + Iso-C':[[75.06,71.09,76.15]]}
 ]
 const choice=el('methodChoice')
-const models=[...document.querySelectorAll('.switch button')]
+const models=[...document.querySelectorAll('.chart .switch button')]
 let model=0
 function render(){
   const rows=results[model][choice.value]
